@@ -4,6 +4,7 @@ const immersiveBtn = document.getElementById("immersive-btn");
 const shell = document.querySelector(".game-shell");
 const actions = shell.querySelector(".shell-actions");
 const pauseBtn = document.querySelector("#pause-btn");
+const pauseActions = document.querySelector("#pause-actions");
 const beamBtn = document.querySelector("#beam-btn");
 const beamLabel = document.querySelector("#beam-label");
 const beamCharge = document.querySelector("#beam-charge");
@@ -11,6 +12,18 @@ const thumbControls = matchMedia("(pointer: coarse), (max-width: 600px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const WORLD = { width: 540, height: 860 };
+// Each tier widens the volley or reduces the delay between volleys.
+const WEAPONS = [
+  { lanes: [0],                  interval: 0.152 },
+  { lanes: [-14, 14],            interval: 0.134 },
+  { lanes: [-21, 0, 21],         interval: 0.116 },
+  { lanes: [-21, 0, 21],         interval: 0.098 },
+  { lanes: [-30, -9, 9, 30],     interval: 0.098 },
+  { lanes: [-30, -9, 9, 30],     interval: 0.082 },
+  { lanes: [-36, -16, 0, 16, 36], interval: 0.082 },
+  { lanes: [-36, -16, 0, 16, 36], interval: 0.066 }
+];
+const WAVE_SECONDS = 22;
 const keys = Object.create(null);
 const pointer = { active: false, id: null, tap: null, x: WORLD.width / 2, y: WORLD.height - 120 };
 // Gesture tolerances are in CSS pixels, independent of canvas zoom and pixel density.
@@ -63,6 +76,7 @@ try {
 
 const state = {
   mode: "start",
+  endedEarly: false,
   score: 0,
   highScore: storedHighScore,
   wave: 1,
@@ -282,7 +296,7 @@ async function exitAnyFullscreen() {
 function updateOrientationUI() {
   immersiveBtn.hidden = !(shell.requestFullscreen || shell.webkitRequestFullscreen);
   immersiveBtn.textContent = fullscreenElementActive() ? "Exit full" : "Fullscreen";
-  if (thumbControls.matches && beamBtn.parentElement !== shell) canvas.after(beamBtn);
+  if (thumbControls.matches && beamBtn.parentElement !== shell) canvas.parentElement.after(beamBtn);
   if (!thumbControls.matches && beamBtn.parentElement !== actions) immersiveBtn.before(beamBtn);
   resizeCanvas();
 }
@@ -299,7 +313,10 @@ function seedStars() {
 
 function resetGame() {
   releaseControls();
+  lastFrame = 0;
+  accumulator = 0;
   state.mode = "playing";
+  state.endedEarly = false;
   state.score = 0;
   state.wave = 1;
   state.combo = 0;
@@ -321,39 +338,49 @@ function resetGame() {
   seedStars();
 }
 
+// Keep increasing pressure after the spawn interval reaches its minimum.
+// Logarithmic growth leaves time to dodge even on long runs.
+function wavePressure() {
+  return Math.log2(1 + (state.wave - 1) / 5);
+}
+
 function spawnEnemy(kind = "scout") {
+  const pressure = wavePressure();
   const base = {
     kind,
     x: rand(44, WORLD.width - 44),
     y: -42,
     vx: rand(-38, 38),
-    vy: 120 + state.wave * 12,
+    vy: 132,
     radius: 18,
     hp: 2,
-    maxHp: 2,
-    fireTimer: rand(0.7, 1.8),
+    fireTimer: rand(0.7, 1.8) / (1 + 0.38 * pressure),
+    volley: 0,
     phase: rand(0, Math.PI * 2),
     value: 80
   };
   if (kind === "fighter") {
-    Object.assign(base, { radius: 22, hp: 4, maxHp: 4, vy: 96 + state.wave * 8, value: 160 });
+    Object.assign(base, { radius: 22, hp: 4, vy: 104, value: 160 });
   }
   if (kind === "bomber") {
-    Object.assign(base, { radius: 28, hp: 8, maxHp: 8, vx: rand(-18, 18), vy: 74 + state.wave * 6, value: 320 });
+    Object.assign(base, { radius: 28, hp: 8, vx: rand(-18, 18), vy: 80, value: 320 });
   }
   if (kind === "boss") {
     Object.assign(base, {
       x: WORLD.width / 2,
       y: -86,
-      vx: 90,
-      vy: 38,
+      vx: 90 + 24 * pressure,
+      vy: 38 + 12 * pressure,
       radius: 58,
-      hp: 58 + state.wave * 8,
-      maxHp: 58 + state.wave * 8,
+      hp: 46 + state.wave * 14,
       fireTimer: 0.6,
       value: 1500
     });
+  } else {
+    base.vy *= 1 + 0.34 * pressure;
+    base.hp *= 1 + 0.48 * pressure;
   }
+  base.maxHp = base.hp;
   state.enemies.push(base);
 }
 
@@ -380,8 +407,9 @@ function notifyAt(entity, label, color) {
 
 function shootPlayer() {
   const p = state.player;
-  const lanes = p.power >= 3 ? [-21, 0, 21] : p.power >= 2 ? [-14, 14] : [0];
-  lanes.forEach((offset) => {
+  const weapon = WEAPONS[p.power - 1];
+  p.fireTimer = weapon.interval;
+  weapon.lanes.forEach((offset) => {
     state.bullets.push({
       x: p.x + offset,
       y: p.y - 28,
@@ -389,20 +417,29 @@ function shootPlayer() {
       vy: -720,
       radius: 5,
       damage: 1.15,
-      color: offset === 0 ? "#dff8ff" : "#80e7ff"
+      color: Math.abs(offset) >= 30 ? "#78ffcc" : offset === 0 ? "#dff8ff" : "#80e7ff"
     });
   });
 }
 
 function fireEnemy(enemy) {
-  if (enemy.kind === "boss") {
+  const pressure = wavePressure();
+  const boss = enemy.kind === "boss";
+  const bomber = enemy.kind === "bomber";
+  enemy.volley++;
+  enemy.fireTimer = boss ? 0.66 / (1 + 0.25 * pressure) : rand(1, 2.1) / (1 + 0.38 * pressure);
+  // Later flagships alternate sweeping fire with aimed bursts, even if the
+  // player waits out several waves at the edge of the screen.
+  const aimedBurst = boss && state.wave >= 3 && enemy.volley % 3 === 0;
+  if (boss && !aimedBurst) {
     const spread = enemy.hp < enemy.maxHp / 2 ? 3 : 2;
+    const speed = 1 + 0.2 * pressure;
     for (let i = -spread; i <= spread; i += 1) {
       state.enemyBullets.push({
         x: enemy.x,
         y: enemy.y + 48,
-        vx: i * 64 + 42 * Math.sin(enemy.phase),
-        vy: 235,
+        vx: (i * 64 + 42 * Math.sin(enemy.phase)) * speed,
+        vy: 235 * speed,
         radius: 7,
         color: "#ffcf6e"
       });
@@ -410,18 +447,21 @@ function fireEnemy(enemy) {
     return;
   }
 
-  const dx = state.player.x - enemy.x;
-  const dy = state.player.y - enemy.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const speed = enemy.kind === "bomber" ? 210 : 260;
-  state.enemyBullets.push({
-    x: enemy.x,
-    y: enemy.y + enemy.radius,
-    vx: (dx / len) * speed,
-    vy: (dy / len) * speed,
-    radius: enemy.kind === "bomber" ? 8 : 6,
-    color: enemy.kind === "bomber" ? "#ff8f7a" : "#ffd36b"
-  });
+  const y = enemy.y + enemy.radius;
+  const aim = Math.atan2(state.player.x - enemy.x, state.player.y - y);
+  const speed = (bomber ? 210 : 260) + 46 * pressure;
+  const fan = bomber && state.wave >= 5 && enemy.volley % 2 === 1;
+  const spread = aimedBurst ? (enemy.hp < enemy.maxHp / 2 ? 2 : 1) : fan ? 1 : 0;
+  for (let i = -spread; i <= spread; i++) {
+    const angle = aim + i * 0.26;
+    state.enemyBullets.push({
+      x: enemy.x, y,
+      vx: Math.sin(angle) * speed,
+      vy: Math.cos(angle) * speed,
+      radius: bomber ? 8 : 6,
+      color: bomber ? "#ff8f7a" : "#ffd36b"
+    });
+  }
 }
 
 function dropPowerup(enemy) {
@@ -496,10 +536,7 @@ function updatePlayer(dt) {
   p.fireTimer -= dt;
   p.invulnerable = Math.max(0, p.invulnerable - dt);
   p.beamTimer = Math.max(0, p.beamTimer - dt);
-  if (p.fireTimer <= 0) {
-    shootPlayer();
-    p.fireTimer = Math.max(0.08, 0.17 - p.power * 0.018);
-  }
+  if (p.fireTimer <= 0) shootPlayer();
 
   p.trail.unshift({ x: p.x, y: p.y + 20, life: 0.24 });
   p.trail = p.trail.filter((trail) => {
@@ -520,9 +557,11 @@ function updateSpawns(dt) {
   }
 
   if (state.spawnTimer <= 0) {
+    // Keep the spawn and bonus-scout limits used by thunder_submit.
+    const intensity = (state.wave - 1) / (state.wave + 9);
     const roll = Math.random();
-    spawnEnemy(roll > 0.86 ? "bomber" : roll > 0.48 ? "fighter" : "scout");
-    if (state.wave >= 3 && Math.random() > 0.65) spawnEnemy("scout");
+    spawnEnemy(roll > 0.86 - 0.18 * intensity ? "bomber" : roll > 0.48 ? "fighter" : "scout");
+    if (state.wave >= 3 && Math.random() < 0.35 + 0.25 * intensity) spawnEnemy("scout");
     state.spawnTimer = Math.max(0.34, 1.08 - state.wave * 0.055);
   }
 }
@@ -530,7 +569,7 @@ function updateSpawns(dt) {
 function updateObjects(dt) {
   const p = state.player;
   state.elapsed += dt;
-  state.wave = 1 + Math.floor(state.elapsed / 22);
+  state.wave = 1 + Math.floor(state.elapsed / WAVE_SECONDS);
   state.shake = Math.max(0, state.shake - dt * 18);
 
   state.stars.forEach((star) => {
@@ -568,7 +607,6 @@ function updateObjects(dt) {
     enemy.fireTimer -= dt;
     if (enemy.y > 68 && enemy.fireTimer <= 0) {
       fireEnemy(enemy);
-      enemy.fireTimer = enemy.kind === "boss" ? 0.66 : rand(1.0, 2.1);
     }
   });
 
@@ -626,10 +664,12 @@ function updateObjects(dt) {
         state.message = "Repair drone collected.";
         notifyAt(p, "REPAIR", "#58ffd1");
       } else {
-        p.power = Math.min(4, p.power + 1);
+        const upgraded = p.power < WEAPONS.length;
+        const recharged = p.bomb < 3;
+        if (upgraded) p.power++;
         p.bomb = Math.min(3, p.bomb + 1);
-        state.message = "Weapon upgraded.";
-        notifyAt(p, "POWER UP", "#75ddff");
+        state.message = upgraded ? "Weapon level " + p.power : recharged ? "BEAM +1" : "MAX POWER";
+        notifyAt(p, upgraded ? "LV " + p.power : state.message, "#75ddff");
       }
       addParticle(p.x, p.y, "#9affd4", 20, 170);
     }
@@ -932,7 +972,7 @@ function drawHud() {
   text("WAVE " + state.wave,211,26,17);
   text("×" + state.combo + " CHAIN",211,52,16,"#71f4d9");
   text("HULL",350,24,14,"#90aec6");
-  text("LV " + p.power,470,24,15,"#c4e7fa");
+  text("LV " + p.power,470,24,15,p.power === WEAPONS.length ? "#ffda89" : "#c4e7fa");
   for(let i=0;i<5;i++){
     ctx.fillStyle = i<p.hp ? (p.hp===1?"#ff795d":"#56e7ba") : "#243746";
     roundRect(294+i*23,36,19,14,4);
@@ -972,15 +1012,23 @@ function drawMenu() {
   } else {
     ctx.fillStyle="#021023dc";
     ctx.fillRect(0,0,540,860);
-    text(paused?"FLIGHT PAUSED":"GAME OVER",270,256,54);
-    text("SCORE  " + state.score,270,339,34,"#6cf6dd");
-    text("WAVE " + state.wave + "    /    BEST CHAIN " + state.bestCombo,270,398,21);
-    if (!paused) {
-      ctx.fillStyle = "#143044";
-      roundRect(94,448,352,72,20);
+    text(paused ? "FLIGHT PAUSED" : state.endedEarly ? "RUN ENDED" : "GAME OVER",270,215,54);
+    text("SCORE  " + state.score,270,304,36,"#6cf6dd");
+    text("WAVE " + state.wave + "   /   LV " + state.player.power + "   /   BEST CHAIN " + state.bestCombo,270,363,21);
+    if (paused) {
+      ctx.fillStyle = "#62f4dd";
+      roundRect(94,470,352,86,20);
       ctx.fill();
-      text(leaderboard.canPost() && state.score > 0 ? "POST SCORE  ↗" : "LEADERBOARD  ›",270,492,23,"#70eed5");
+      text("RESUME  ›",270,523,28,"#032339");
+      text("Restart clears this score.",270,752,20,"#c1d9e8");
+      text("End run keeps it on this device.",270,783,20,"#c1d9e8");
+      ctx.restore();
+      return;
     }
+    ctx.fillStyle = "#143044";
+    roundRect(94,448,352,72,20);
+    ctx.fill();
+    text(leaderboard.canPost() && state.score > 0 ? "POST SCORE  ↗" : "LEADERBOARD  ›",270,492,23,"#70eed5");
   }
   const shade = ctx.createLinearGradient(0,520,0,740);
   shade.addColorStop(0,"#03122200");
@@ -991,7 +1039,7 @@ function drawMenu() {
   ctx.fillStyle="#62f4dd";
   roundRect(94,633,352,74,20);
   ctx.fill();
-  text(start?"LAUNCH  ›":paused?"RESUME  ›":"RETRY  ›",270,680,28,"#032339");
+  text(start?"LAUNCH  ›":"RETRY  ›",270,680,28,"#032339");
   if (thumbControls.matches) {
     text("Drag to steer   ·   Auto-fire",270,758,20,"#c1d9e8");
     text("Double-tap to fire a beam",270,800,21,"#ffda89");
@@ -1078,6 +1126,8 @@ function render() {
 
   const label = {start:"Play", playing:"Pause", paused:"Resume", gameover:"Retry"}[state.mode];
   if (pauseBtn.textContent !== label) pauseBtn.textContent = label;
+  const hidePauseActions = state.mode !== "paused";
+  if (pauseActions.hidden !== hidePauseActions) pauseActions.hidden = hidePauseActions;
   const { bomb, charge, beamTimer } = state.player;
   const count = "Beam ×" + bomb;
   const progress = (bomb === 3 ? 100 : charge / 8 * 100) + "%";
@@ -1093,6 +1143,12 @@ function render() {
   else drawMenu();
 }
 
+// Settle only after the last tick, including kills earned on the fatal frame.
+function saveRun() {
+  releaseControls();
+  leaderboard.record(state.score, state.wave, state.elapsed);
+}
+
 let accumulator = 0;
 const tick = 1 / 60;
 function advance(seconds) {
@@ -1100,9 +1156,7 @@ function advance(seconds) {
   while (accumulator + 1e-9 >= tick) {
     const wasPlaying = state.mode === "playing";
     update(tick);
-    if (wasPlaying && state.mode === "gameover") {
-      leaderboard.record(state.score, state.wave, state.elapsed);
-    }
+    if (wasPlaying && state.mode === "gameover") saveRun();
     accumulator -= tick;
   }
 }
@@ -1208,6 +1262,21 @@ function cancelPointer(event) {
 canvas.addEventListener("pointercancel", cancelPointer);
 canvas.addEventListener("lostpointercapture", cancelPointer);
 pauseBtn.onclick = () => { togglePlay(); canvas.focus({preventScroll:true}); };
+document.querySelector("#restart-btn").onclick = () => {
+  if (state.mode !== "paused" || leaderboard.isOpen()) return;
+  resetGame();
+  render();
+  canvas.focus({preventScroll:true});
+};
+document.querySelector("#end-run-btn").onclick = () => {
+  if (state.mode !== "paused" || leaderboard.isOpen()) return;
+  state.mode = "gameover";
+  state.endedEarly = true;
+  state.message = "Flight ended. Press Enter or tap to retry.";
+  saveRun();
+  render();
+  canvas.focus({preventScroll:true});
+};
 // Secondary touches do not reliably synthesize a click while steering.
 beamBtn.addEventListener("pointerdown", event => {
   if (event.button !== 0 || beamBtn.disabled) return;
@@ -1265,6 +1334,7 @@ function renderGameToText() {
   return JSON.stringify({
     coordinateSystem: "origin top-left, x right, y down, world 540x860",
     mode: state.mode,
+    endedEarly: state.endedEarly,
     leaderboard: leaderboard.isOpen(),
     score: state.score,
     highScore: state.highScore,
@@ -1282,6 +1352,8 @@ function renderGameToText() {
       bomb: state.player.bomb,
       charge: state.player.charge,
       power: state.player.power,
+      maxPower: WEAPONS.length,
+      shotLanes: WEAPONS[state.player.power - 1].lanes.length,
       invulnerable: Number(state.player.invulnerable.toFixed(2))
     },
     enemies: state.enemies.map((enemy) => ({

@@ -33,6 +33,22 @@ body {margin:0;color:#edffff;background:#04101c;font:600 14px -apple-system,Blin
   mask:repeating-linear-gradient(to right,#000 0 10%,transparent 10% 12.5%);
 }
 .shell-actions [hidden] {display:none}
+.playfield {position:relative;flex:none}
+#pause-actions:not([hidden]) {
+  position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);
+  width:clamp(220px,65.2%,100%);max-width:96%;height:clamp(44px,8.5%,62px);
+  display:flex;gap:clamp(6px,2vw,12px);
+}
+#pause-actions button {
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:0;
+  font:inherit;font-size:clamp(13px,3.65vmin,17px);font-weight:700;
+  color:#dcf8ff;background:#123044;border:1px solid #356079;border-radius:14px;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#pause-actions #end-run-btn {color:#ffb4af;background:#341f2d;border-color:#854452}
+#pause-actions button:focus-visible {outline:2px solid #65f5dd;outline-offset:2px}
+#pause-actions button:hover {filter:brightness(1.15)}
+#pause-actions button:active {transform:scale(.97)}
 canvas {
   display:block;flex:none;touch-action:none;user-select:none;-webkit-touch-callout:none;
   background:#07122a;border-radius:18px;box-shadow:0 20px 64px #0006,0 0 0 1px #b5eefa40;
