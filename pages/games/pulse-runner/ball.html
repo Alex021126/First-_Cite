@@ -10,19 +10,56 @@
   <title>Thunder Wing</title>
   <link rel="icon" href="../../../assets/icons/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="../../../manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261226h">
+  <link rel="stylesheet" href="style.css?v=20261226i">
   <script src="../../../assets/js/app-shell.js?v=20261226c" data-sw-path="../../../service-worker.js" defer></script>
 </head>
 <body>
   <main class="game-shell">
     <div class="shell-actions">
       <a class="back-link" href="../../../index.html">‹ Back</a>
+      <button id="scores-btn" type="button" aria-label="Leaderboard" aria-keyshortcuts="L" aria-haspopup="dialog" aria-controls="scores" title="Leaderboard (L)">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 4v5m-5 0h10"/>
+        </svg><span>Scores</span>
+      </button>
       <button id="pause-btn" type="button" aria-keyshortcuts="P">Play</button>
       <button id="beam-btn" type="button" aria-keyshortcuts="Space" disabled>Beam</button>
       <button id="immersive-btn" class="mode-link" type="button">Fullscreen</button>
     </div>
-    <canvas id="game" width="540" height="860" tabindex="0" aria-label="Thunder Wing. Enter to launch, drag or use arrow keys to steer, Space to fire beam, P to pause."></canvas>
+    <canvas id="game" width="540" height="860" tabindex="0" aria-label="Thunder Wing. Enter to launch, drag or use arrow keys to steer, Space to fire beam, P to pause, L for leaderboard."></canvas>
+    <dialog id="scores" aria-labelledby="board-title">
+      <header>
+        <div>
+          <small>THUNDER WING</small>
+          <h1 id="board-title" tabindex="-1" autofocus>Leaderboard</h1>
+        </div>
+        <button id="close-scores" type="button" aria-label="Close leaderboard">×</button>
+      </header>
+      <form id="post-run" hidden>
+        <div class="run-line"><strong id="run-score"></strong><span id="run-wave"></span></div>
+        <div class="pilot-entry">
+          <input id="pilot-name" name="nickname" placeholder="Pilot name" aria-label="Public pilot name" maxlength="16" required autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button type="submit">Post score</button>
+        </div>
+        <p>Your name, score, wave and submission time will be public.</p>
+      </form>
+      <p id="post-status" role="status"></p>
+      <div id="periods" role="group" aria-label="Leaderboard period">
+        <button data-period="all" aria-pressed="true">All time</button>
+        <button data-period="day" aria-pressed="false">Today</button>
+        <button data-period="week" aria-pressed="false">Week</button>
+        <button data-period="device" aria-pressed="false">My runs</button>
+      </div>
+      <div class="rank-heading">
+        <span id="board-caption">Global top 10</span>
+        <button id="refresh-scores" type="button">Refresh</button>
+      </div>
+      <p id="board-status" role="status"></p>
+      <ol id="ranking"></ol>
+      <p id="board-note"></p>
+    </dialog>
   </main>
-  <script src="main.js?v=20261226h"></script>
+  <script src="leaderboard.js?v=20261226i"></script>
+  <script src="main.js?v=20261226i"></script>
 </body>
 </html>

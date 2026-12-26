@@ -962,6 +962,12 @@ function drawMenu() {
     text(paused?"FLIGHT PAUSED":"GAME OVER",270,256,54);
     text("SCORE  " + state.score,270,339,34,"#6cf6dd");
     text("WAVE " + state.wave + "    /    BEST CHAIN " + state.bestCombo,270,398,21);
+    if (!paused) {
+      ctx.fillStyle = "#143044";
+      roundRect(94,448,352,72,20);
+      ctx.fill();
+      text(leaderboard.canPost() && state.score > 0 ? "POST SCORE  ↗" : "LEADERBOARD  ›",270,492,23,"#70eed5");
+    }
   }
   const shade = ctx.createLinearGradient(0,520,0,740);
   shade.addColorStop(0,"#03122200");
@@ -1071,14 +1077,18 @@ const tick = 1 / 60;
 function advance(seconds) {
   accumulator += seconds;
   while (accumulator + 1e-9 >= tick) {
+    const wasPlaying = state.mode === "playing";
     update(tick);
+    if (wasPlaying && state.mode === "gameover") {
+      leaderboard.record(state.score, state.wave, state.elapsed);
+    }
     accumulator -= tick;
   }
 }
 function step(timestamp) {
   const dt = lastFrame ? Math.min(0.1, (timestamp - lastFrame) / 1000) : 0;
   lastFrame = timestamp;
-  if (state.mode === "playing" || (state.mode === "start" && !reducedMotion.matches)) {
+  if (state.mode === "playing" || (state.mode === "start" && !reducedMotion.matches && !leaderboard.isOpen())) {
     const redraw = accumulator + dt >= tick;
     advance(dt);
     if (redraw || state.mode === "gameover") render();
@@ -1123,10 +1133,14 @@ function togglePlay() {
 }
 
 canvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0 || pointer.active) return;
+  if (event.button !== 0 || pointer.active || leaderboard.isOpen()) return;
+  const point = canvasPoint(event);
+  if (state.mode === "gameover" && point.x >= 94 && point.x <= 446 && point.y >= 448 && point.y <= 520) {
+    openScores();
+    return;
+  }
   canvas.focus({preventScroll:true});
   if (state.mode !== "playing") togglePlay();
-  const point = canvasPoint(event);
   Object.assign(pointer, { active:true, id:event.pointerId, last:point,
     x:state.player.x, y:state.player.y });
   canvas.setPointerCapture(event.pointerId);
@@ -1166,13 +1180,20 @@ immersiveBtn.onclick = async () => {
   updateOrientationUI();
   canvas.focus({preventScroll:true});
 };
+function openScores() {
+  pause();
+  leaderboard.open(state.mode !== "gameover" || state.score > 0);
+}
+document.querySelector("#scores-btn").onclick = openScores;
 window.addEventListener("keydown", event => {
+  if (leaderboard.isOpen()) return;
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.closest("a,button") && ["Enter"," "].includes(event.key)) return;
   if (event.key.startsWith("Arrow") || event.key === " ") event.preventDefault();
   if (event.repeat) return;
   keys[event.key.toLowerCase()] = true;
   switch (event.key.toLowerCase()) {
+    case "l": openScores(); break;
     case "enter": if (state.mode !== "playing") togglePlay(); break;
     case "p": case "escape":
       if (["playing","paused"].includes(state.mode)) togglePlay();
@@ -1192,6 +1213,7 @@ function renderGameToText() {
   return JSON.stringify({
     coordinateSystem: "origin top-left, x right, y down, world 540x860",
     mode: state.mode,
+    leaderboard: leaderboard.isOpen(),
     score: state.score,
     highScore: state.highScore,
     elapsed: +state.elapsed.toFixed(2),
