@@ -1,16 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#163a5c"/>
-      <stop offset="100%" stop-color="#081725"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#85efff"/>
-      <stop offset="100%" stop-color="#8ef3df"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
-  <circle cx="32" cy="32" r="18" fill="none" stroke="url(#ring)" stroke-width="4"/>
-  <path d="M42 22 29 35l-7-7" fill="none" stroke="#f6f0dd" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
-  <circle cx="47" cy="18" r="5" fill="#ff9a5c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+ <rect width="40" height="40" rx="11" fill="#50ead0"/>
+ <path d="M6 21h7l4-12 6 22 4-13 2 3h5" fill="none" stroke="#09212c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

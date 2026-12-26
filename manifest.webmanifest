@@ -1,0 +1,19 @@
+{
+  "name": "Signal Hub",
+  "short_name": "Signal Hub",
+  "description": "A compact dashboard for markets, global indices, quick links, and a canvas mini-game.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fa",
+  "theme_color": "#091a27",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -4,222 +4,208 @@
 <head>
   <meta charset="UTF-8">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
-  <title>Signal Hub</title>
+  <title>Market Watch | Signal Hub</title>
 
-  <meta name="description" content="A compact dashboard for market watch, media review, and quick access tools." />
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Track a personal watchlist, explore global indices and compare local times across financial centers." />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091a27">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Signal Hub">
 
-  <link rel="stylesheet" href="assets/css/style.css" />
-  <link rel="stylesheet" href="assets/css/index.css" />
-  <script src="assets/js/index.js" defer></script>
+  <link rel="stylesheet" href="assets/vendor/leaflet/dist/leaflet.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226f" />
+  <link rel="stylesheet" href="assets/css/index.css?v=20261226g" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="assets/js/app-shell.js?v=20261226c" data-sw-path="service-worker.js" defer></script>
+  <script src="assets/js/index.js?v=20261226g" defer></script>
 
   <meta name="author" content="Signal Hub">
 </head>
 
 <body>
-  <header>Signal Hub</header>
-  <nav class="index">
-    <button type="button" class="nav-toggle" aria-label="Open left menu" onclick="openNavleft()">☰ Menu</button>
-    <a href="index.html">Home</a><a href="personal.html">Profile</a><a href="pages/games/pulse-runner/ball.html">Game</a>
-    <button type="button" class="nav-toggle" aria-label="Open right links panel" onclick="openNavright()">☰ Links</button>
-    <form class="site-search" role="search">
-      <input type="search" placeholder="Search dashboard" aria-label="Search dashboard">
-      <input type="submit" value="Search">
-    </form>
-  </nav>
-  <p class="search-status" aria-live="polite"></p>
-  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeAllSidebars()"></div>
-
-  <main class="has-sidebars">
-    <div id="leftside" class="leftside">
-      <h2>Menu</h2>
+  <a class="skip" href="#intro">Skip to content</a>
+  <header>
+    <nav class="index" aria-label="Main">
+      <button class="nav-toggle" aria-label="Contents" aria-controls="leftside"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <a class="brand" href="index.html"><img src="assets/icons/favicon.svg" width="34" height="34" alt="">Signal Hub</a>
+      <div class="pages"><a href="index.html" aria-current="page">Dashboard</a><a href="personal.html">Profile</a><a href="pages/games/pulse-runner/ball.html">Game</a></div>
+      <form class="site-search" role="search">
+        <button aria-label="Search this page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg></button>
+        <input type="search" placeholder="Search dashboard" aria-label="Search this page">
+        <kbd>/</kbd>
+        <p class="search-status" role="status"></p>
+      </form>
+      <button class="nav-toggle links" aria-controls="rightside" aria-label="Quick links"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Quick links</span></button>
+    </nav>
+  </header>
+    <dialog id="leftside" aria-label="Contents" class="leftside">
+      <h2 tabindex="-1" autofocus>Menu</h2>
+      <button type="button" class="close" aria-label="Close" data-close-sidebars>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
       <ul>
         <li><a href="#intro">Overview</a></li>
-        <li><a href="#stocks">Markets</a></li>
-        <li><a href="#photography">Gallery</a></li>
+        <li><a href="#stocks">Watchlist</a></li>
+        <li><a href="#indices">Global indices</a></li>
+        <li><a href="#pretext">Pretext</a></li>
         <li><a href="pages/games/pulse-runner/ball.html">Game</a></li>
         <li><a href="#foot">Support</a></li>
       </ul>
-    </div>
+    </dialog>
 
-    <aside id="rightside">
-      <h2>Quick Access</h2>
-      <p>
-        <strong>Media</strong><br>
-        <a href="https://www.youtube.com/">YouTube</a><br>
-        <a href="https://www.bilibili.com/">BiliBili</a><br>
-        <br>
-        <strong>Workspace</strong><br>
-        <a href="https://www.github.com">GitHub</a><br>
-        <br>
-        <strong>AI</strong><br>
-        <a href="https://chat.openai.com/">ChatGPT</a><br>
-        <a href="https://claude.ai/">Claude</a><br>
-        <a href="https://gemini.google.com/">Gemini</a><br>
-        <a href="https://www.perplexity.ai/">Perplexity</a><br>
-        <br>
-        <strong>Meetings</strong><br>
-        <a
-          href="https://meeting.tencent.com/qrcode-login.html?redirect_link=https%3A%2F%2Fmeeting.tencent.com%2Fuser-center%2Fuser-meeting-list%2Fcurrent%3Freload%3D1&phone-number=">TencentMeeting</a><br>
-      </p>
-    </aside>
+    <dialog id="rightside" aria-label="Quick links">
+      <h2 tabindex="-1" autofocus>Quick links</h2>
+      <button type="button" class="close" aria-label="Close" data-close-sidebars>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+      <div class="quick-group">
+        <strong>Markets</strong>
+        <a href="https://www.tradingview.com/">TradingView</a>
+        <a href="https://finance.yahoo.com/">Yahoo Finance</a>
+      </div>
+      <div class="quick-group">
+        <strong>AI</strong>
+        <a href="https://claude.ai/">Claude</a>
+        <a href="https://chatgpt.com/">ChatGPT</a>
+        <a href="https://gemini.google.com/">Gemini</a>
+      </div>
+      <div class="quick-group">
+        <strong>Workspace</strong>
+        <a href="https://www.github.com">GitHub</a>
+        <a href="https://meeting.tencent.com/qrcode-login.html?redirect_link=https%3A%2F%2Fmeeting.tencent.com%2Fuser-center%2Fuser-meeting-list%2Fcurrent%3Freload%3D1&phone-number=">Tencent Meeting</a>
+      </div>
+      <div class="quick-group">
+        <strong>Media</strong>
+        <a href="https://www.youtube.com/">YouTube</a>
+        <a href="https://www.bilibili.com/">BiliBili</a>
+      </div>
+    </dialog>
 
-    <article>
-      <section id="intro" class="hero-home">
-        <p class="eyebrow">Dashboard</p>
-        <h1>Market watch, gallery review, and quick access in one place</h1>
-        <p class="hero-summary">A compact workspace for tracking selected stocks, reviewing visual material, and jumping into daily tools without switching between scattered tabs.</p>
-        <div class="hero-actions">
-          <a href="#stocks" class="hero-link">Open Markets</a>
-          <a href="#photography" class="hero-link secondary">Open Gallery</a>
+
+  <main class="dashboard">
+    <section id="intro" class="hero-home">
+      <canvas id="terrain" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <time id="today"></time>
+        <h1>Market Watch</h1>
+        <div class="clocks">
+          <span>New York <b data-zone="America/New_York"></b></span>
+          <span>London <b data-zone="Europe/London"></b></span>
+          <span>Shanghai <b data-zone="Asia/Shanghai"></b></span>
         </div>
-        <div class="hero-metrics">
-          <div class="metric-card">
-            <span class="metric-label">Workspace</span>
-            <strong>Live dashboard</strong>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Focus</span>
-            <strong>Markets + Media</strong>
-          </div>
-          <div class="metric-card">
-            <span class="metric-label">Mode</span>
-            <strong>Quick access</strong>
-          </div>
+      </div>
+    </section>
+    <article class="wrap">
+      <section id="stocks" aria-label="Market Watch">
+        <div class="watch panel">
+          <h2><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Watchlist <span id="count"></span></h2>
+          <form id="stockSearchForm" autocomplete="off">
+            <div class="stock-search-row">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg>
+              <input id="stockSearchInput" type="search" list="stockSuggestions" placeholder="Symbol or company" aria-label="Symbol or company" aria-describedby="stockSearchStatus">
+              <button aria-label="Add to watchlist">+</button>
+            </div>
+            <datalist id="stockSuggestions"></datalist>
+            <p id="stockSearchStatus" role="status"></p>
+          </form>
+          <div id="stockSelectorStrip"></div>
         </div>
-      </section>
-
-      <section id="stocks" class="content-panel stock-panel">
-        <div class="stock-copy">
-          <p class="eyebrow">Markets</p>
-          <h2>Market Watch</h2>
-        </div>
-
-        <form class="stock-search-form" id="stockSearchForm" autocomplete="off">
-          <div class="stock-search-row">
-            <input
-              id="stockSearchInput"
-              name="stock"
-              type="search"
-              list="stockSuggestions"
-              placeholder="Search TSM, NVDA, AMD, AAPL..."
-              aria-describedby="stockSearchStatus"
-            >
-            <button type="submit" class="stock-add-button">Add</button>
-          </div>
-          <datalist id="stockSuggestions"></datalist>
-          <p class="stock-search-status" id="stockSearchStatus" aria-live="polite"></p>
-        </form>
-
-        <div class="stock-ticker-strip-wrap">
-          <div class="stock-ticker-strip" id="stockTickerStrip" aria-live="polite"></div>
-        </div>
-
-        <div class="stock-selector-strip" id="stockSelectorStrip" aria-label="Select a stock chart"></div>
-
-        <section class="stock-chart-panel">
+        <section class="stock-chart-panel panel">
           <div class="stock-chart-head">
-            <div>
-              <h3 id="stockChartTitle">TSM</h3>
+            <div id="chartLogo" aria-hidden="true"></div>
+            <div class="company">
+              <h2 id="stockChartTitle">TSM</h2>
               <p id="stockChartSubtitle">Taiwan Semiconductor</p>
+            </div>
+            <div class="stock-range-group" id="stockRangeGroup" role="group" aria-label="Chart timeframe">
+              <button type="button" class="stock-range-btn" data-range="1D">1D</button>
+              <button type="button" class="stock-range-btn" data-range="5D">1W</button>
+              <button type="button" class="stock-range-btn is-active" data-range="1M">1M</button>
+              <button type="button" class="stock-range-btn" data-range="12M">1Y</button>
             </div>
           </div>
           <div class="stock-chart-shell" id="stockChartShell"></div>
         </section>
 
-        <section class="stock-map-panel">
-          <div class="stock-chart-head">
-            <div>
-              <p class="eyebrow">Global Indices</p>
-              <h3 id="globalIndexTitle">Worldwide Index Map</h3>
-              <p class="stock-map-copy" id="globalIndexSubtitle">Select a region to inspect its representative index.</p>
+      </section>
+      <div id="stockTickerStrip"></div>
+      <section id="indices" class="stock-map-panel panel">
+        <h2>Global indices</h2>
+        <div class="stock-map-layout">
+          <div class="stock-map-shell">
+            <div id="indexMap" aria-label="World markets" role="region"></div>
+            <div id="stockMapHotspots"></div>
+            <div class="map-tools" role="group" aria-label="Map controls" hidden>
+              <button type="button" id="mapPlus" aria-label="Zoom in">+</button>
+              <button type="button" id="mapMinus" aria-label="Zoom out">−</button>
+              <button type="button" id="mapReset" aria-label="Reset world view" title="Reset world view">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+              </button>
             </div>
+            <small class="map-credit"><a href="https://leafletjs.com/">Leaflet</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
           </div>
-          <div class="stock-map-layout">
-            <div class="stock-map-shell">
-              <svg class="stock-map-canvas" viewBox="0 0 960 460" aria-hidden="true">
-                <path class="map-continent" d="M86 129c18-18 46-32 74-39 42-11 93-14 125 8 21 14 35 38 31 64-4 22-22 37-23 58 0 16 15 27 29 34 25 12 40 33 45 60 5 31-10 62-36 80-23 16-54 23-81 18-27-6-45-28-57-52-11-23-20-49-42-63-16-11-37-14-50-29-17-18-19-48-6-69 11-18 32-28 44-45 9-12 16-18 21-25z"/>
-                <path class="map-continent" d="M241 287c17-7 36-5 50 5 18 14 23 38 27 59 5 27 14 55 5 81-8 23-30 42-55 47-26 5-50-10-63-32-14-22-15-51-7-75 8-23 22-45 43-58z"/>
-                <path class="map-continent" d="M357 92c20-16 50-25 79-22 25 2 51 14 67 34 9 12 15 27 27 35 16 10 37 7 54 12 18 5 35 17 42 35 7 18 3 40-10 55-15 18-43 22-53 44-7 16 1 36-5 53-11 28-45 47-74 42-27-5-41-29-64-42-19-10-42-10-62-17-22-7-45-20-56-41-13-24-9-54 7-77 13-18 35-29 42-50 7-20 -2-43 6-61z"/>
-                <path class="map-continent" d="M456 215c18-9 42-8 59 2 23 13 34 39 42 63 9 25 17 53 9 79-7 23-26 43-49 50-24 8-53 0-70-19-17-18-20-43-18-67 2-25 7-52 -5-74-9-17 2-27 32-34z"/>
-                <path class="map-continent" d="M575 111c26-17 61-23 93-20 37 4 75 18 105 41 21 16 41 38 44 65 4 33-16 61-39 83-18 18-41 31-53 54-12 23-13 53-35 70-22 17-54 19-80 13-27-6-50-24-64-48-15-26-16-59-28-87-10-23-31-43-29-69 2-31 29-54 57-69 10-5 19-16 29-21z"/>
-                <path class="map-continent" d="M701 162c16-8 35-7 49 2 15 10 21 29 23 47 2 19 1 40-11 55-14 16-37 24-58 18-18-4-31-20-33-38-3-21 8-42 13-62 2-8 8-16 17-22z"/>
-                <path class="map-continent" d="M728 340c23-11 53-13 77-7 22 6 43 23 49 45 6 22-6 47-25 59-24 16-57 18-84 9-23-8-43-29-43-54-1-24 12-44 26-52z"/>
-                <path class="map-continent map-island" d="M305 71c11-7 28-10 39-4 10 5 13 18 10 28-3 10-12 18-22 21-12 3-28 0-34-11-7-11-3-26 7-34z"/>
-              </svg>
-              <div class="stock-map-hotspots" id="stockMapHotspots"></div>
-            </div>
-            <div class="stock-map-legend" id="stockMapLegend"></div>
-          </div>
+          <div class="stock-map-legend" id="stockMapLegend" role="group" aria-label="Select an index"></div>
+        </div>
+        <div class="stock-chart-head">
+          <h3 id="globalIndexTitle" aria-live="polite"></h3>
+          <p id="globalIndexSubtitle"></p>
+        </div>
           <div class="stock-map-chart-shell" id="stockMapShell"></div>
         </section>
-      </section>
 
-      <section id="photography" class="content-panel photography-panel">
-        <div class="photography-copy">
-          <p class="eyebrow">Gallery</p>
-          <h2>Media Review</h2>
-          <p class="section-summary">Review selected images in a cleaner inspection layout with quick switching between featured frames.</p>
+      <section id="pretext" class="panel pretext-panel">
+        <div class="pretext-copy">
+          <p class="eyebrow">Pretext</p>
+          <h2>Interactive Text Field</h2>
+          <p class="section-summary">Move the pointer through the text to push individual characters apart, then watch them settle back into the measured layout.</p>
         </div>
 
-        <div class="photo-strip">
-          <figure class="photo-card">
-            <img src="assets/images/pic1.jpg" alt="Golden ginkgo leaves in warm natural light.">
-            <figcaption>
-              <span>Autumn Texture</span>
-            </figcaption>
-          </figure>
-          <figure class="photo-card">
-            <img src="assets/images/pic3.jpg" alt="Purple and white flowers in close focus.">
-            <figcaption>
-              <span>Floral Study</span>
-            </figcaption>
-          </figure>
-          <figure class="photo-card">
-            <img src="assets/images/_DSC1214.JPG" alt="Portrait-style photograph with soft natural light.">
-            <figcaption>
-              <span>Quiet Portrait</span>
-            </figcaption>
-          </figure>
-        </div>
+        <div class="pretext-workbench">
+          <form class="pretext-controls" id="pretextControls">
+            <label class="pretext-field pretext-field-wide">
+              <span>Text</span>
+              <textarea id="pretextInput" rows="7" maxlength="4000">Signal Hub watches markets and global indices.
+成都的春天到了，文字也可以流动起来。
+Fast text layout makes dense interfaces feel calmer.</textarea>
+            </label>
 
-        <div class="photo-viewer">
-          <div class="viewer-stage">
-            <img
-              id="viewerImage"
-              src="assets/images/c7798a394c4a96896a5a53cf6a69768.jpg"
-              alt="Atmospheric scenery with a cinematic composition."
-            >
-            <div class="viewer-caption">
-              <p id="viewerTitle">Cinematic Frame</p>
+            <label class="pretext-field">
+              <span>Width</span>
+              <input id="pretextWidth" type="range" min="180" max="760" step="10" value="420">
+            </label>
+
+            <label class="pretext-field">
+              <span>Line height</span>
+              <input id="pretextLineHeight" type="range" min="18" max="42" step="1" value="26">
+            </label>
+
+            <label class="pretext-field">
+              <span>Font size</span>
+              <input id="pretextFontSize" type="range" min="12" max="28" step="1" value="17">
+            </label>
+          </form>
+
+          <div class="pretext-output">
+            <div class="pretext-stat-grid" aria-live="polite">
+              <div class="pretext-stat">
+                <span>Height</span>
+                <strong id="pretextHeight">--</strong>
+              </div>
+              <div class="pretext-stat">
+                <span>Lines</span>
+                <strong id="pretextLineCount">--</strong>
+              </div>
+              <div class="pretext-stat">
+                <span>Width</span>
+                <strong id="pretextWidthValue">--</strong>
+              </div>
             </div>
-          </div>
-          <div class="viewer-controls">
-            <button type="button" class="viewer-button" id="viewerPrev">Prev</button>
-            <div class="viewer-thumbs">
-              <button
-                type="button"
-                class="viewer-thumb is-active"
-                data-image="assets/images/c7798a394c4a96896a5a53cf6a69768.jpg"
-                data-alt="Atmospheric scenery with a cinematic composition."
-                data-title="Cinematic Frame"
-              >01</button>
-              <button
-                type="button"
-                class="viewer-thumb"
-                data-image="assets/images/pic4.jpg"
-                data-alt="Detailed patterned wall artwork with earthy colors."
-                data-title="Pattern Study"
-              >02</button>
-              <button
-                type="button"
-                class="viewer-thumb"
-                data-image="assets/images/pic5.jpg"
-                data-alt="Large moth resting on a leaf in close view."
-                data-title="Still Creature"
-              >03</button>
+            <div class="pretext-stage-wrap">
+              <div class="pretext-stage" id="pretextStage"></div>
             </div>
-            <button type="button" class="viewer-button" id="viewerNext">Next</button>
+            <p class="pretext-status" id="pretextStatus" aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -230,12 +216,13 @@
     <a id="foot"></a>
     <br>
     <address>
-      <a href="mailto:Alex021126@oulook.com">Alex021126@oulook.com</a><br>
+      <a href="mailto:Alex021126@outlook.com">Alex021126@outlook.com</a><br>
       <a href="tel:+8617602336743">+86 176 0233 6743</a><br>
       <a href="tel:+6594481960">+65 9448 1960</a>
     </address>
     <p>© Signal Hub. All rights reserved.</p>
   </footer>
+  <button type="button" id="backToTop" class="back-to-top" aria-label="Back to top" hidden>↑</button>
 </body>
 
 </html>
