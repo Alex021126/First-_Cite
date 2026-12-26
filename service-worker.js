@@ -1,4 +1,4 @@
-const CACHE_NAME = 'signal-hub-v25';
+const CACHE_NAME = 'signal-hub-v26';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,8 +16,8 @@ const APP_SHELL = [
   './assets/vendor/leaflet/dist/leaflet.js',
   './assets/js/land.js',
   './pages/games/pulse-runner/ball.html',
-  './pages/games/pulse-runner/style.css?v=20261226b',
-  './pages/games/pulse-runner/main.js?v=20261226b'
+  './pages/games/pulse-runner/style.css?v=20261226h',
+  './pages/games/pulse-runner/main.js?v=20261226h'
 ];
 
 self.addEventListener('install', (event) => {

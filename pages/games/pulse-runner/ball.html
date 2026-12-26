@@ -1,27 +1,28 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Pulse Runner">
-  <title>Pulse Runner</title>
+  <meta name="apple-mobile-web-app-title" content="Thunder Wing">
+  <title>Thunder Wing</title>
   <link rel="icon" href="../../../assets/icons/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="../../../manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261226b">
+  <link rel="stylesheet" href="style.css?v=20261226h">
   <script src="../../../assets/js/app-shell.js?v=20261226c" data-sw-path="../../../service-worker.js" defer></script>
 </head>
 <body>
   <main class="game-shell">
     <div class="shell-actions">
-      <a class="back-link" href="../../../index.html">Back</a>
+      <a class="back-link" href="../../../index.html">‹ Back</a>
+      <button id="pause-btn" type="button" aria-keyshortcuts="P">Play</button>
+      <button id="beam-btn" type="button" aria-keyshortcuts="Space" disabled>Beam</button>
       <button id="immersive-btn" class="mode-link" type="button">Fullscreen</button>
     </div>
-    <canvas id="game" width="960" height="600" aria-label="Pulse Runner game canvas"></canvas>
-    <p id="orientation-note" class="orientation-note" aria-live="polite"></p>
+    <canvas id="game" width="540" height="860" tabindex="0" aria-label="Thunder Wing. Enter to launch, drag or use arrow keys to steer, Space to fire beam, P to pause."></canvas>
   </main>
-  <script src="main.js?v=20261226b"></script>
+  <script src="main.js?v=20261226h"></script>
 </body>
 </html>
