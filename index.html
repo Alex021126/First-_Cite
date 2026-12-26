@@ -15,11 +15,11 @@
   <meta name="apple-mobile-web-app-title" content="Signal Hub">
 
   <link rel="stylesheet" href="assets/vendor/leaflet/dist/leaflet.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226f" />
-  <link rel="stylesheet" href="assets/css/index.css?v=20261226g" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226j" />
+  <link rel="stylesheet" href="assets/css/index.css?v=20261226j" />
   <link rel="manifest" href="manifest.webmanifest">
   <script src="assets/js/app-shell.js?v=20261226c" data-sw-path="service-worker.js" defer></script>
-  <script src="assets/js/index.js?v=20261226g" defer></script>
+  <script src="assets/js/index.js?v=20261226j" defer></script>
 
   <meta name="author" content="Signal Hub">
 </head>
@@ -49,7 +49,6 @@
         <li><a href="#intro">Overview</a></li>
         <li><a href="#stocks">Watchlist</a></li>
         <li><a href="#indices">Global indices</a></li>
-        <li><a href="#pretext">Pretext</a></li>
         <li><a href="pages/games/pulse-runner/ball.html">Game</a></li>
         <li><a href="#foot">Support</a></li>
       </ul>
@@ -152,62 +151,7 @@
           <h3 id="globalIndexTitle" aria-live="polite"></h3>
           <p id="globalIndexSubtitle"></p>
         </div>
-          <div class="stock-map-chart-shell" id="stockMapShell"></div>
-        </section>
-
-      <section id="pretext" class="panel pretext-panel">
-        <div class="pretext-copy">
-          <p class="eyebrow">Pretext</p>
-          <h2>Interactive Text Field</h2>
-          <p class="section-summary">Move the pointer through the text to push individual characters apart, then watch them settle back into the measured layout.</p>
-        </div>
-
-        <div class="pretext-workbench">
-          <form class="pretext-controls" id="pretextControls">
-            <label class="pretext-field pretext-field-wide">
-              <span>Text</span>
-              <textarea id="pretextInput" rows="7" maxlength="4000">Signal Hub watches markets and global indices.
-成都的春天到了，文字也可以流动起来。
-Fast text layout makes dense interfaces feel calmer.</textarea>
-            </label>
-
-            <label class="pretext-field">
-              <span>Width</span>
-              <input id="pretextWidth" type="range" min="180" max="760" step="10" value="420">
-            </label>
-
-            <label class="pretext-field">
-              <span>Line height</span>
-              <input id="pretextLineHeight" type="range" min="18" max="42" step="1" value="26">
-            </label>
-
-            <label class="pretext-field">
-              <span>Font size</span>
-              <input id="pretextFontSize" type="range" min="12" max="28" step="1" value="17">
-            </label>
-          </form>
-
-          <div class="pretext-output">
-            <div class="pretext-stat-grid" aria-live="polite">
-              <div class="pretext-stat">
-                <span>Height</span>
-                <strong id="pretextHeight">--</strong>
-              </div>
-              <div class="pretext-stat">
-                <span>Lines</span>
-                <strong id="pretextLineCount">--</strong>
-              </div>
-              <div class="pretext-stat">
-                <span>Width</span>
-                <strong id="pretextWidthValue">--</strong>
-              </div>
-            </div>
-            <div class="pretext-stage-wrap">
-              <div class="pretext-stage" id="pretextStage"></div>
-            </div>
-            <p class="pretext-status" id="pretextStatus" aria-live="polite"></p>
-          </div>
-        </div>
+        <div class="stock-map-chart-shell" id="stockMapShell"></div>
       </section>
     </article>
   </main>

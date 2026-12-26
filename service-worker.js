@@ -1,16 +1,17 @@
-const CACHE_NAME = 'signal-hub-v29';
+const CACHE_NAME = 'signal-hub-v33';
 const APP_SHELL = [
   './',
   './index.html',
   './personal.html',
   './offline.html',
-  './assets/css/style.css?v=20261226f',
-  './assets/css/index.css?v=20261226g',
-  './assets/css/personal.css?v=20261226c',
+  './assets/css/style.css?v=20261226j',
+  './assets/css/index.css?v=20261226j',
+  './assets/css/personal.css?v=20261226p',
   './assets/js/app-shell.js?v=20261226c',
-  './assets/js/index.js?v=20261226g',
-  './assets/js/personal.js?v=20261226c',
+  './assets/js/index.js?v=20261226j',
+  './assets/js/personal.js?v=20261226n',
   './assets/icons/favicon.svg',
+  './assets/docs/Zuo-Rongxin-CV.pdf',
   './manifest.webmanifest',
   './assets/vendor/leaflet/dist/leaflet.css',
   './assets/vendor/leaflet/dist/leaflet.js',

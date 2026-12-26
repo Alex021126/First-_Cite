@@ -12,6 +12,12 @@ A small personal website project with a homepage, profile page, and a canvas min
 - `assets/icons/`: favicon and UI icons
 - `pages/games/pulse-runner/`: mini-game files
 
+## Profile PDF
+
+The **Download PDF** link serves a two-page US Letter resume directly from GitHub Pages. The file and the **Print** button both use the print rules in `assets/css/personal.css`.
+
+After editing `personal.html` or the print rules, run `python3 scripts/export_profile.py` with `lxml`, `pypdf` and Chrome or Chromium installed. Set `CHROME_BIN` if the browser is outside the default paths. The script checks the page count and text before replacing the PDF. Review both pages and commit `assets/docs/Zuo-Rongxin-CV.pdf` with the profile. Update the cache version in `service-worker.js` so returning visitors get the new file.
+
 ## Thunder Wing scores
 
 Open the trophy button or press `L`. A flight is paused while browsing the leaderboard. My runs keeps the latest 10 nonzero results on this device, independently of the existing personal best. Choosing Post score after a flight shares that result. Old personal bests lack run metadata and stay local.

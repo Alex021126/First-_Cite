@@ -121,24 +121,20 @@ footer a:hover {text-decoration:underline}
 
 /* Keep the focus indicator on the entire field, including its icons. */
 .site-search {--field-focus:var(--mint)}
-:is(.site-search,.stock-search-row):has(input:focus),
-.pretext-field textarea:focus {
+:is(.site-search,.stock-search-row):has(input:focus) {
   border-color:var(--field-focus,var(--brand));
   box-shadow:0 0 0 3px color-mix(in srgb,var(--field-focus,var(--brand)) 15%,transparent);
 }
-:is(.site-search,.stock-search-row):has(input:focus) input,
-.pretext-field textarea:focus {
+:is(.site-search,.stock-search-row):has(input:focus) input {
   outline:none;
 }
-.pretext-field input[type="range"]:focus-visible,
 :is(.site-search,.stock-search-row) button:focus-visible {
   border-radius:8px;
   outline:2px solid var(--field-focus,var(--brand));
   outline-offset:2px;
 }
 @media (forced-colors:active) {
-  :is(.site-search,.stock-search-row):has(input:focus),
-  .pretext-field textarea:focus {
+  :is(.site-search,.stock-search-row):has(input:focus) {
     outline:2px solid Highlight;
     outline-offset:2px;
   }

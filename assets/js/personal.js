@@ -30,3 +30,23 @@
     link.parentElement?.appendChild(btn);
   });
 })();
+
+(function trackSections() {
+  const links = [...document.querySelectorAll('.resume-index a')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let current;
+  function update() {
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    const lastVisible = sections.filter(section => section.getBoundingClientRect().top <= 70).pop();
+    const active = atBottom ? sections[sections.length - 1] : lastVisible || sections[0];
+    if (active === current) return;
+    current = active;
+    links.forEach((link, index) => {
+      if (sections[index] === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  update();
+})();
