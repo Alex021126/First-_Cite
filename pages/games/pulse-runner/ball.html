@@ -10,7 +10,7 @@
   <title>Thunder Wing</title>
   <link rel="icon" href="../../../assets/icons/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="../../../manifest.webmanifest">
-  <link rel="stylesheet" href="style.css?v=20261226i">
+  <link rel="stylesheet" href="style.css?v=20261226l">
   <script src="../../../assets/js/app-shell.js?v=20261226c" data-sw-path="../../../service-worker.js" defer></script>
 </head>
 <body>
@@ -23,10 +23,16 @@
         </svg><span>Scores</span>
       </button>
       <button id="pause-btn" type="button" aria-keyshortcuts="P">Play</button>
-      <button id="beam-btn" type="button" aria-keyshortcuts="Space" disabled>Beam</button>
       <button id="immersive-btn" class="mode-link" type="button">Fullscreen</button>
     </div>
-    <canvas id="game" width="540" height="860" tabindex="0" aria-label="Thunder Wing. Enter to launch, drag or use arrow keys to steer, Space to fire beam, P to pause, L for leaderboard."></canvas>
+    <canvas id="game" width="540" height="860" tabindex="0" aria-label="Thunder Wing. Tap or press Enter to launch. Drag or use arrow keys to steer. Double-tap or press Space to fire a beam. P to pause, L for leaderboard."></canvas>
+    <button id="beam-btn" type="button" aria-keyshortcuts="Space" disabled>
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M13 2h7l-6.5 8H21L7 23l3.5-10H4z"/>
+      </svg>
+      <span id="beam-label">Beam ×1</span>
+      <span id="beam-charge" aria-hidden="true"></span>
+    </button>
     <dialog id="scores" aria-labelledby="board-title">
       <header>
         <div>
@@ -60,6 +66,6 @@
     </dialog>
   </main>
   <script src="leaderboard.js?v=20261226i"></script>
-  <script src="main.js?v=20261226i"></script>
+  <script src="main.js?v=20261226l"></script>
 </body>
 </html>

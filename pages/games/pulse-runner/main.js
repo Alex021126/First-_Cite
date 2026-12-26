@@ -5,11 +5,17 @@ const shell = document.querySelector(".game-shell");
 const actions = shell.querySelector(".shell-actions");
 const pauseBtn = document.querySelector("#pause-btn");
 const beamBtn = document.querySelector("#beam-btn");
+const beamLabel = document.querySelector("#beam-label");
+const beamCharge = document.querySelector("#beam-charge");
+const thumbControls = matchMedia("(pointer: coarse), (max-width: 600px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 const WORLD = { width: 540, height: 860 };
 const keys = Object.create(null);
-const pointer = { active: false, id: null, x: WORLD.width / 2, y: WORLD.height - 120 };
+const pointer = { active: false, id: null, tap: null, x: WORLD.width / 2, y: WORLD.height - 120 };
+// Gesture tolerances are in CSS pixels, independent of canvas zoom and pixel density.
+const TAP = { holdMs: 220, gapMs: 280, drift: 12, radius: 32 };
+let lastTap = null;
 
 let lastFrame = 0;
 
@@ -238,10 +244,13 @@ function buildSprites() {
 function resizeCanvas() {
   const style = getComputedStyle(shell);
   const side = style.flexDirection === "row";
+  const gap = parseFloat(style.gap);
   const spaceX = shell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const spaceY = shell.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  const w = spaceX - (side ? actions.offsetWidth + parseFloat(style.gap) : 0);
-  const h = spaceY - (side ? 0 : actions.offsetHeight + parseFloat(style.gap));
+  // Reserve space outside the playfield, including when the phone rotates.
+  const beamSpace = thumbControls.matches ? (side ? beamBtn.offsetWidth : beamBtn.offsetHeight) + gap : 0;
+  const w = spaceX - (side ? actions.offsetWidth + gap + beamSpace : 0);
+  const h = spaceY - (side ? 0 : actions.offsetHeight + gap + beamSpace);
   const scale = Math.min(w / WORLD.width, h / WORLD.height, 1.04);
   canvas.style.width = WORLD.width * scale + "px";
   canvas.style.height = WORLD.height * scale + "px";
@@ -273,6 +282,8 @@ async function exitAnyFullscreen() {
 function updateOrientationUI() {
   immersiveBtn.hidden = !(shell.requestFullscreen || shell.webkitRequestFullscreen);
   immersiveBtn.textContent = fullscreenElementActive() ? "Exit full" : "Fullscreen";
+  if (thumbControls.matches && beamBtn.parentElement !== shell) canvas.after(beamBtn);
+  if (!thumbControls.matches && beamBtn.parentElement !== actions) immersiveBtn.before(beamBtn);
   resizeCanvas();
 }
 
@@ -287,6 +298,7 @@ function seedStars() {
 }
 
 function resetGame() {
+  releaseControls();
   state.mode = "playing";
   state.score = 0;
   state.wave = 1;
@@ -425,6 +437,7 @@ function dropPowerup(enemy) {
 }
 
 function useBomb() {
+  pointer.tap = lastTap = null;
   const p = state.player;
   if (state.mode !== "playing" || p.bomb <= 0 || p.beamTimer > 0) return;
   p.bomb -= 1;
@@ -979,9 +992,14 @@ function drawMenu() {
   roundRect(94,633,352,74,20);
   ctx.fill();
   text(start?"LAUNCH  ›":paused?"RESUME  ›":"RETRY  ›",270,680,28,"#032339");
-  text("Tap or press Enter",270,744,19);
-  text("Drag or WASD to steer   ·   Auto-fire",270,791,18,"#abc7da");
-  text("Beam or Space clears incoming fire",270,818,18,"#abc7da");
+  if (thumbControls.matches) {
+    text("Drag to steer   ·   Auto-fire",270,758,20,"#c1d9e8");
+    text("Double-tap to fire a beam",270,800,21,"#ffda89");
+  } else {
+    text("Tap or press Enter",270,744,19);
+    text("Drag or WASD to steer   ·   Auto-fire",270,791,18,"#abc7da");
+    text("Beam or Space clears incoming fire",270,818,18,"#abc7da");
+  }
   ctx.restore();
 }
 
@@ -1060,9 +1078,12 @@ function render() {
 
   const label = {start:"Play", playing:"Pause", paused:"Resume", gameover:"Retry"}[state.mode];
   if (pauseBtn.textContent !== label) pauseBtn.textContent = label;
-  const beamLabel = "Beam ×" + state.player.bomb;
-  if (beamBtn.textContent !== beamLabel) beamBtn.textContent = beamLabel;
-  const disabled = state.mode !== "playing" || !state.player.bomb || state.player.beamTimer > 0;
+  const { bomb, charge, beamTimer } = state.player;
+  const count = "Beam ×" + bomb;
+  const progress = (bomb === 3 ? 100 : charge / 8 * 100) + "%";
+  if (beamLabel.textContent !== count) beamLabel.textContent = count;
+  if (beamCharge.style.getPropertyValue("--charge") !== progress) beamCharge.style.setProperty("--charge", progress);
+  const disabled = state.mode !== "playing" || !bomb || beamTimer > 0;
   if (beamBtn.disabled !== disabled) beamBtn.disabled = disabled;
   if (state.mode === "gameover" && state.score > state.highScore) {
     state.highScore = state.score;
@@ -1115,6 +1136,7 @@ function startFromInput() {
 function releaseControls() {
   pointer.active = false;
   pointer.id = null;
+  pointer.tap = lastTap = null;
   for (const key of Object.keys(keys)) delete keys[key];
   state.player.vx = state.player.vy = 0;
 }
@@ -1132,30 +1154,59 @@ function togglePlay() {
   render();
 }
 
+function tapDistance(tap, event) {
+  return Math.hypot(event.clientX - tap.x, event.clientY - tap.y);
+}
+
 canvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0 || pointer.active || leaderboard.isOpen()) return;
+  if (event.button !== 0 || leaderboard.isOpen()) return;
+  if (pointer.active || !event.isPrimary) {
+    pointer.tap = lastTap = null;
+    return;
+  }
   const point = canvasPoint(event);
   if (state.mode === "gameover" && point.x >= 94 && point.x <= 446 && point.y >= 448 && point.y <= 520) {
     openScores();
     return;
   }
   canvas.focus({preventScroll:true});
-  if (state.mode !== "playing") togglePlay();
-  Object.assign(pointer, { active:true, id:event.pointerId, last:point,
+  // Launch, resume and retry still allow steering, but never count as a tap.
+  const playing = state.mode === "playing";
+  if (!playing) togglePlay();
+  const doubleTap = playing && lastTap && lastTap.type === event.pointerType &&
+    event.timeStamp - lastTap.time <= TAP.gapMs && tapDistance(lastTap, event) <= TAP.radius;
+  lastTap = null;
+  const tap = playing && !doubleTap
+    ? { x:event.clientX, y:event.clientY, time:event.timeStamp, type:event.pointerType }
+    : null;
+  Object.assign(pointer, { active:true, id:event.pointerId, last:point, tap,
     x:state.player.x, y:state.player.y });
   canvas.setPointerCapture(event.pointerId);
+  // Fire on the second press so the same finger can immediately drag to dodge.
+  if (doubleTap) useBomb();
 });
 canvas.addEventListener("pointermove", event => {
   if (pointer.id !== event.pointerId) return;
+  if (pointer.tap && tapDistance(pointer.tap, event) > TAP.drift) pointer.tap = null;
   const point = canvasPoint(event);
   pointer.x = clamp(pointer.x + (point.x - pointer.last.x) * 1.18, 30, WORLD.width - 30);
   pointer.y = clamp(pointer.y + (point.y - pointer.last.y) * 1.18, 90, WORLD.height - 54);
   pointer.last = point;
 });
-canvas.addEventListener("lostpointercapture", event => {
-  if (pointer.id === event.pointerId) releaseControls();
+canvas.addEventListener("pointerup", event => {
+  if (pointer.id !== event.pointerId) return;
+  const tap = pointer.tap;
+  releaseControls();
+  if (tap && state.mode === "playing" && event.timeStamp - tap.time <= TAP.holdMs &&
+      tapDistance(tap, event) <= TAP.drift) {
+    lastTap = { ...tap, time:event.timeStamp };
+  }
 });
-canvas.addEventListener("dblclick", useBomb);
+function cancelPointer(event) {
+  if (pointer.id === event.pointerId) releaseControls();
+}
+canvas.addEventListener("pointercancel", cancelPointer);
+canvas.addEventListener("lostpointercapture", cancelPointer);
 pauseBtn.onclick = () => { togglePlay(); canvas.focus({preventScroll:true}); };
 // Secondary touches do not reliably synthesize a click while steering.
 beamBtn.addEventListener("pointerdown", event => {
@@ -1206,6 +1257,7 @@ window.addEventListener("keyup", event => { delete keys[event.key.toLowerCase()]
 window.addEventListener("blur", pause);
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 new ResizeObserver(resizeCanvas).observe(shell);
+thumbControls.addEventListener("change", updateOrientationUI);
 document.addEventListener("fullscreenchange", updateOrientationUI);
 document.addEventListener("webkitfullscreenchange", updateOrientationUI);
 

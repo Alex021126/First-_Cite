@@ -7,12 +7,31 @@ body {margin:0;color:#edffff;background:#04101c;font:600 14px -apple-system,Blin
   background:radial-gradient(ellipse at 45% 40%,#0d3646,transparent 65%),radial-gradient(#25405d66 .7px,transparent .9px) 0 0/20px 20px,#04101c;
 }
 .shell-actions {width:min(100%,560px);display:flex;gap:8px;align-items:center}
-.shell-actions>* {font:inherit;color:inherit;text-decoration:none;border-radius:12px;min-height:44px;padding:0 12px;border:1px solid #b6edf524;background:#112735;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
+.shell-actions>*,.game-shell>#beam-btn {font:inherit;color:inherit;text-decoration:none;border-radius:12px;min-height:44px;padding:0 12px;border:1px solid #b6edf524;background:#112735;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
 .back-link {margin-right:auto}
 .shell-actions>:enabled:hover,.back-link:hover {color:#65f5dd;border-color:#65f5dd80}
-.shell-actions>:focus-visible,canvas:focus-visible {outline:2px solid #65f5dd;outline-offset:2px}
+.shell-actions>:focus-visible,#beam-btn:focus-visible,canvas:focus-visible {outline:2px solid #65f5dd;outline-offset:2px}
 .shell-actions>:disabled {opacity:.55;cursor:default}
 #beam-btn:enabled {background:#58efd2;color:#04232e}
+.shell-actions #beam-btn svg,.shell-actions #beam-charge {display:none}
+.game-shell>#beam-btn {
+  position:relative;flex:none;width:min(184px,70vw);height:56px;border-radius:18px;
+  padding-bottom:9px;font-weight:800;font-size:16px;letter-spacing:.6px;text-transform:uppercase;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  --track:#254254;--filled:#ffda89;
+}
+.game-shell>#beam-btn:enabled {
+  background:linear-gradient(175deg,#8dffe5,#43e4ce);border-color:#a3ffed;
+  box-shadow:0 4px 20px #21f6d326,inset 0 -3px 0 #07374725;
+  --track:#0b544e45;--filled:#06423f;
+}
+.game-shell>#beam-btn:disabled {color:#acc9d8;cursor:default}
+#beam-charge {
+  position:absolute;bottom:11px;width:70%;height:4px;
+  background:linear-gradient(to right,var(--filled) var(--charge),var(--track) var(--charge));
+  -webkit-mask:repeating-linear-gradient(to right,#000 0 10%,transparent 10% 12.5%);
+  mask:repeating-linear-gradient(to right,#000 0 10%,transparent 10% 12.5%);
+}
 .shell-actions [hidden] {display:none}
 canvas {
   display:block;flex:none;touch-action:none;user-select:none;-webkit-touch-callout:none;
@@ -25,11 +44,12 @@ canvas {
 @media(orientation:landscape) and (max-height:600px){
   .game-shell {flex-direction:row}
   .shell-actions {width:104px;flex-direction:column;align-items:stretch}
+  .game-shell>#beam-btn {align-self:flex-end;margin-bottom:8vh;width:104px;font-size:14px;gap:3px;padding-inline:4px}
   .back-link {margin:0}
 }
 
-.shell-actions>*,#scores button {-webkit-tap-highlight-color:transparent}
-.shell-actions>button:active,#scores button:active {opacity:.75}
+.shell-actions>*,#beam-btn,#scores button {-webkit-tap-highlight-color:transparent}
+.shell-actions>button:active,#beam-btn:enabled:active,#scores button:active {opacity:.75}
 #scores-btn {color:#ffda89}
 #scores {
   color:#effaff;background:linear-gradient(150deg,#123047,#081a2b 48%);
